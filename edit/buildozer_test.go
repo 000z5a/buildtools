@@ -1034,6 +1034,35 @@ func TestCmdDictOperations(t *testing.T) {
 				``,
 			}, "\n"),
 		},
+		{
+			name:           "dict_add_set_remove_with_parenthesized_and_non_string_keys",
+			dictAddArgs:    []string{"dict_attr", `added_entry:new_value`},
+			dictSetArgs:    []string{"dict_attr", `entry_to_change:updated_value`},
+			dictRemoveArgs: []string{"dict_attr", `entry_to_remove`, `(PARENTHESIZED)`, `KEY`},
+			input: strings.Join([]string{
+				`rule(`,
+				`  name = "rule_name",`,
+				`  dict_attr = {`,
+				`    "entry_to_change": "123",`,
+				`    (("entry_to_remove")): "abc",`,
+				`    (PARENTHESIZED): "def",`,
+				`    KEY: "ghi",`,
+				`  },`,
+				`)`,
+			}, "\n"),
+			want: strings.Join([]string{
+				`rule(`,
+				`    name = "rule_name",`,
+				`    dict_attr = {`,
+				`        "entry_to_change": "updated_value",`,
+				`        PARENTHESIZED: "def",`,
+				`        KEY: "ghi",`,
+				`        "added_entry": "new_value",`,
+				`    },`,
+				`)`,
+				``,
+			}, "\n"),
+		},
 	}
 	for _, tc := range tests {
 		t.Run(tc.name, func(t *testing.T) {

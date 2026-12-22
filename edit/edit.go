@@ -1009,12 +1009,19 @@ func DictionaryDelete(dict *build.DictExpr, key string) (deleted build.Expr) {
 	deleted = nil
 	var all []*build.KeyValueExpr
 	for _, kv := range dict.List {
-		if k, ok := kv.Key.(*build.StringExpr); ok {
-			if k.Value == key {
-				deleted = kv
-			} else {
-				all = append(all, kv)
+		k := kv.Key
+		// `("key")` is the same key as "key"
+		for {
+			paren, ok := k.(*build.ParenExpr)
+			if !ok {
+				break
 			}
+			k = paren.X
+		}
+		if str, ok := k.(*build.StringExpr); ok && str.Value == key {
+			deleted = kv
+		} else {
+			all = append(all, kv)
 		}
 	}
 	dict.List = all

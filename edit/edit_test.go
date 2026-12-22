@@ -717,6 +717,17 @@ func TestDictionaryDelete(t *testing.T) {
 			`rule(attr = {"nodeletekey": "value"})`,
 			`rule(attr = {"nodeletekey": "value"})`,
 			nil,
+		}, {
+			`rule(attr = {KEY: "value", "deletekey": "value", Label("//foo"): "value"})`,
+			`rule(attr = {KEY: "value", Label("//foo"): "value"})`,
+			&build.KeyValueExpr{
+				Key:   &build.StringExpr{Value: "deletekey"},
+				Value: &build.StringExpr{Value: "value"},
+			},
+		}, {
+			`rule(attr = {KEY: "value"})`,
+			`rule(attr = {KEY: "value"})`,
+			nil,
 		},
 	}
 
